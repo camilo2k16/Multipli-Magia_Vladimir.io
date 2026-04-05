@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Multipli-Magia 🌟</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: #FDF6F0;
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 20px 12px 40px;
+    }
+
+    #game-root {
+      max-width: 620px;
+      width: 100%;
+    }
+
+    /* TITLE */
+    .title-bar {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+    .title-bar h1 {
+      font-family: 'Fredoka One', cursive;
+      font-size: 36px;
+      color: #C0392B;
+      letter-spacing: 1px;
+      line-height: 1.1;
+    }
+    .title-bar .subtitle {
+      font-size: 15px;
+      color: #A0785A;
+      font-weight: 600;
+      margin-top: 3px;
+    }
+
+    /* TABS */
+    .tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 16px;
+      justify-content: center;
+    }
+    .tab-btn {
+      font-family: 'Fredoka One', cursive;
+      font-size: 16px;
+      padding: 8px 22px;
+      border-radius: 24px;
+      border: 2px solid #EDCFC4;
+      background: #FDF0EA;
+      color: #A0785A;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+    .tab-btn:hover { background: #FFE0D0; }
+    .tab-btn.active { background: #C0392B; color: #fff; border-color: #C0392B; }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* TABLE SELECTOR */
+    .table-selector {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .table-btn {
+      font-family: 'Fredoka One', cursive;
+      font-size: 20px;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      border: 3px solid #E8C4B4;
+      background: #FDF0EA;
+      color: #C0392B;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .table-btn:hover { background: #FDDCD0; transform: scale(1.1); }
+    .table-btn.active { background: #E8735A; color: #fff; border-color: #C0392B; transform: scale(1.08); }
+
+    /* GAME AREA */
+    .game-area {
+      background: #FFF8F4;
+      border-radius: 24px;
+      border: 2px solid #EDCFC4;
+      padding: 24px 22px 20px;
+      text-align: center;
+      position: relative;
+    }
+    .decorative-dots {
+      position: absolute; top: 12px; right: 16px;
+      font-size: 20px; opacity: 0.35;
+    }
+
+    /* CHARACTER */
+    .character {
+      font-size: 60px;
+      line-height: 1;
+      margin-bottom: 4px;
+      display: block;
+      animation: bounce 1.8s infinite;
+    }
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    /* SPEECH BUBBLE */
+    .speech-bubble {
+      background: #FFF0E8;
+      border: 2px solid #F0BCA8;
+      border-radius: 16px;
+      padding: 10px 18px;
+      margin: 6px auto 16px;
+      max-width: 400px;
+      font-size: 15px;
+      color: #7A4030;
+      font-weight: 600;
+      position: relative;
+    }
+    .speech-bubble::before {
+      content: "";
+      position: absolute;
+      top: -13px;
+      left: 50%;
+      transform: translateX(-50%);
+      border: 7px solid transparent;
+      border-bottom-color: #F0BCA8;
+    }
+
+    /* PROGRESS */
+    .stars-row {
+      display: flex;
+      justify-content: center;
+      gap: 5px;
+      margin: 4px 0 10px;
+    }
+    .star { font-size: 18px; }
+
+    .score-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+      font-weight: 700;
+      color: #A0785A;
+      margin-bottom: 10px;
+    }
+    .progress-bar-wrap {
+      background: #EDCFC4;
+      border-radius: 20px;
+      height: 13px;
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      border-radius: 20px;
+      background: linear-gradient(90deg, #E8735A, #C0392B);
+      transition: width 0.4s;
+    }
+
+    /* QUESTION */
+    .question-box {
+      background: #FCE8DF;
+      border-radius: 18px;
+      padding: 16px 10px;
+      margin-bottom: 16px;
+      border: 2px dashed #E8A090;
+    }
+    .question-text {
+      font-family: 'Fredoka One', cursive;
+      font-size: 40px;
+      color: #B33020;
+      letter-spacing: 3px;
+    }
+
+    /* HINT */
+    .hint-box {
+      background: #FFF8DC;
+      border: 2px solid #F5D472;
+      border-radius: 12px;
+      padding: 9px 16px;
+      font-size: 14px;
+      color: #7A5C10;
+      font-weight: 600;
+      margin-bottom: 12px;
+      display: none;
+      text-align: left;
+    }
+    .hint-box.show { display: block; }
+
+    /* OPTIONS */
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .opt-btn {
+      font-family: 'Fredoka One', cursive;
+      font-size: 30px;
+      padding: 16px 8px;
+      border-radius: 16px;
+      border: 3px solid #EDCFC4;
+      background: #FFF4EF;
+      color: #5A3020;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+    .opt-btn:hover:not(:disabled) { background: #FFE0D0; transform: scale(1.05); }
+    .opt-btn.correct { background: #C8E6C9; border-color: #66BB6A; color: #2E7D32; animation: pop 0.35s; }
+    .opt-btn.wrong   { background: #FFCDD2; border-color: #EF9A9A; color: #C62828; animation: shake 0.35s; }
+    .opt-btn:disabled { cursor: default; }
+
+    @keyframes pop { 0%{transform:scale(1)} 50%{transform:scale(1.15)} 100%{transform:scale(1)} }
+    @keyframes shake {
+      0%,100%{transform:translateX(0)}
+      25%{transform:translateX(-7px)}
+      75%{transform:translateX(7px)}
+    }
+
+    /* FEEDBACK */
+    .feedback-msg {
+      font-family: 'Fredoka One', cursive;
+      font-size: 22px;
+      min-height: 30px;
+      margin-bottom: 10px;
+    }
+    .feedback-msg.ok   { color: #2E7D32; }
+    .feedback-msg.fail { color: #C62828; }
+
+    /* NEXT BUTTON */
+    .next-btn {
+      font-family: 'Fredoka One', cursive;
+      font-size: 21px;
+      background: #E8735A;
+      color: #fff;
+      border: none;
+      border-radius: 30px;
+      padding: 12px 36px;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s;
+      display: none;
+    }
+    .next-btn:hover { background: #C0392B; transform: scale(1.05); }
+    .next-btn.show { display: inline-block; }
+
+    /* END SCREEN */
+    .end-screen { text-align: center; padding: 8px 0; }
+    .end-screen .trophy { font-size: 68px; animation: bounce 1.5s infinite; display: block; margin-bottom: 8px; }
+    .end-screen h2 { font-family: 'Fredoka One', cursive; font-size: 28px; color: #C0392B; margin-bottom: 6px; }
+    .end-screen .score-big { font-family: 'Fredoka One', cursive; font-size: 52px; color: #E8735A; }
+    .end-screen p { font-size: 16px; color: #7A4030; margin: 8px 0 16px; font-weight: 600; line-height: 1.5; }
+    .btn-end {
+      font-family: 'Fredoka One', cursive;
+      font-size: 20px;
+      border: none;
+      border-radius: 30px;
+      padding: 12px 32px;
+      cursor: pointer;
+      transition: background 0.2s;
+      margin: 6px;
+    }
+    .btn-end.primary { background: #E8735A; color: #fff; }
+    .btn-end.primary:hover { background: #C0392B; }
+    .btn-end.secondary { background: #A0785A; color: #fff; font-size: 17px; padding: 10px 24px; }
+    .btn-end.secondary:hover { background: #7A5840; }
+
+    /* MULTIPLICATION TABLE VIEW */
+    .multiplication-table {
+      display: grid;
+      grid-template-columns: repeat(11, minmax(0, 1fr));
+      gap: 3px;
+      margin-top: 14px;
+    }
+    .mt-cell {
+      background: #FDF0EA;
+      border-radius: 6px;
+      padding: 5px 2px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: #A0785A;
+      border: 1px solid #EDCFC4;
+    }
+    .mt-cell.header { background: #E8735A; color: #fff; font-family: 'Fredoka One', cursive; font-size: 13px; }
+    .mt-cell.highlight { background: #FCE8DF; color: #C0392B; border-color: #E8735A; }
+    .mt-cell.answered { background: #C8E6C9; color: #2E7D32; border-color: #66BB6A; }
+
+    /* START SCREEN */
+    #start-screen .start-title {
+      font-family: 'Fredoka One', cursive;
+      font-size: 20px;
+      color: #7A4030;
+      margin-bottom: 6px;
+    }
+    #start-screen .start-hint {
+      font-size: 14px;
+      color: #A0785A;
+      font-weight: 600;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+<div id="game-root">
+
+  <div class="title-bar">
+    <h1>🌟 Multipli-Magia 🌟</h1>
+    <div class="subtitle">¡Aprende las tablas de multiplicar jugando!</div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('jugar')">🎮 Jugar</button>
+    <button class="tab-btn" onclick="switchTab('tabla')">📊 Mi tabla</button>
+  </div>
+
+  <!-- JUGAR VIEW -->
+  <div id="view-jugar" class="view active">
+    <div class="table-selector" id="table-selector"></div>
+
+    <div class="game-area" id="game-area">
+      <span class="decorative-dots">⭐🌸</span>
+
+      <!-- START SCREEN -->
+      <div id="start-screen">
+        <span class="character">🦊</span>
+        <div class="speech-bubble">¡Hola! Soy Foxy 🦊<br>¡Elige una tabla y empecemos a jugar!</div>
+        <p class="start-hint">👆 Toca un número arriba para comenzar</p>
+      </div>
+
+      <!-- QUIZ SCREEN -->
+      <div id="quiz-screen" style="display:none;">
+        <div class="stars-row" id="stars-row"></div>
+        <div class="score-row">
+          <span>⭐ Puntos: <b id="score-display">0</b></span>
+          <span>📝 Pregunta <b id="q-counter">1</b> / 10</span>
+        </div>
+        <div class="progress-bar-wrap">
+          <div class="progress-bar-fill" id="progress-bar" style="width:0%"></div>
+        </div>
+        <span class="character" id="character-emoji">🦊</span>
+        <div class="speech-bubble" id="speech-txt">¿Cuánto es...?</div>
+        <div class="question-box">
+          <div class="question-text" id="question-text">? × ? = ?</div>
+        </div>
+        <div class="hint-box" id="hint-box"></div>
+        <div class="options-grid" id="options-grid"></div>
+        <div class="feedback-msg" id="feedback-msg"></div>
+        <button class="next-btn" id="next-btn" onclick="nextQuestion()">¡Siguiente! →</button>
+      </div>
+
+      <!-- END SCREEN -->
+      <div id="end-screen" class="end-screen" style="display:none;"></div>
+    </div>
+  </div>
+
+  <!-- TABLA VIEW -->
+  <div id="view-tabla" class="view">
+    <div class="game-area">
+      <span class="character">🐨</span>
+      <div class="speech-bubble">¡Aquí puedes ver la tabla del <b id="tabla-title">?</b>!<br>Las celdas verdes son las que ya respondiste ✅</div>
+      <div class="multiplication-table" id="mult-table"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const TABLES = [1,2,3,4,5,6,7,8,9,10];
+  const CHARACTERS = ['🦊','🐨','🐸','🦁','🐼','🦄','🐙','🦋'];
+  const SPEECHES_OK = ['¡Genial! 🎉','¡Correcto! ✅','¡Excelente! 🌟','¡Increíble! 🚀','¡Lo lograste! 💪','¡Perfecto! 🎊'];
+  const SPEECHES_FAIL = ['¡Casi! Mira bien el número','¡No te rindas! Sigue así','¡Muy cerca! Vuelve a intentarlo','¡Ánimo! Tú puedes hacerlo'];
+  const ENCOURAGE = ['Vamos a resolverlo juntos...','¡Tú puedes hacerlo!','¡Pon mucha atención!','¡Sé que sabes la respuesta!','¡Calcula con cuidado!'];
+
+  let currentTable = 2;
+  let questions = [];
+  let qIndex = 0;
+  let score = 0;
+  let answered = [];
+  let character = '🦊';
+  let hintsShown = 0;
+
+  function switchTab(tab) {
+    document.querySelectorAll('.tab-btn').forEach((b, i) =>
+      b.classList.toggle('active', ['jugar','tabla'][i] === tab)
+    );
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.getElementById('view-' + tab).classList.add('active');
+    if (tab === 'tabla') buildTableView();
+  }
+
+  function buildTableSelector() {
+    const sel = document.getElementById('table-selector');
+    sel.innerHTML = '';
+    TABLES.forEach(n => {
+      const b = document.createElement('button');
+      b.className = 'table-btn' + (n === currentTable ? ' active' : '');
+      b.textContent = n;
+      b.onclick = () => selectTable(n);
+      sel.appendChild(b);
+    });
+  }
+
+  function selectTable(n) {
+    currentTable = n;
+    document.querySelectorAll('.table-btn').forEach((b, i) =>
+      b.classList.toggle('active', TABLES[i] === n)
+    );
+    startGame();
+  }
+
+  function generateQuestions(table) {
+    const multipliers = [...TABLES].sort(() => Math.random() - 0.5).slice(0, 10);
+    return multipliers.map(m => {
+      const answer = table * m;
+      const wrongs = new Set();
+      while (wrongs.size < 3) {
+        const delta = (Math.floor(Math.random() * 6) + 1) * (Math.random() < 0.5 ? 1 : -1);
+        const w = answer + delta;
+        if (w > 0 && w !== answer) wrongs.add(w);
+      }
+      const opts = [answer, ...wrongs].sort(() => Math.random() - 0.5);
+      return { a: table, b: m, answer, opts };
+    });
+  }
+
+  function startGame() {
+    character = CHARACTERS[Math.floor(Math.random() * CHARACTERS.length)];
+    questions = generateQuestions(currentTable);
+    qIndex = 0;
+    score = 0;
+    answered = new Array(10).fill(null);
+    hintsShown = 0;
+    document.getElementById('start-screen').style.display = 'none';
+    document.getElementById('end-screen').style.display = 'none';
+    document.getElementById('quiz-screen').style.display = 'block';
+    renderQuestion();
+  }
+
+  function renderQuestion() {
+    const q = questions[qIndex];
+    document.getElementById('q-counter').textContent = qIndex + 1;
+    document.getElementById('score-display').textContent = score;
+    document.getElementById('progress-bar').style.width = (qIndex / 10 * 100) + '%';
+    document.getElementById('question-text').textContent = q.a + ' × ' + q.b + ' = ?';
+    document.getElementById('character-emoji').textContent = character;
+    document.getElementById('speech-txt').textContent = ENCOURAGE[Math.floor(Math.random() * ENCOURAGE.length)];
+    document.getElementById('feedback-msg').textContent = '';
+    document.getElementById('feedback-msg').className = 'feedback-msg';
+    document.getElementById('next-btn').classList.remove('show');
+
+    const hintBox = document.getElementById('hint-box');
+    if (qIndex > 0 && answered[qIndex - 1] === false && hintsShown < 3) {
+      hintBox.textContent = '💡 Pista: ' + q.a + ' × ' + q.b + ' es sumar ' + q.a + ' exactamente ' + q.b + ' veces = ' + q.answer;
+      hintBox.classList.add('show');
+      hintsShown++;
+    } else {
+      hintBox.classList.remove('show');
+    }
+
+    renderStars();
+
+    const grid = document.getElementById('options-grid');
+    grid.innerHTML = '';
+    q.opts.forEach(opt => {
+      const b = document.createElement('button');
+      b.className = 'opt-btn';
+      b.textContent = opt;
+      b.onclick = () => checkAnswer(opt, b, q.answer);
+      grid.appendChild(b);
+    });
+  }
+
+  function renderStars() {
+    const row = document.getElementById('stars-row');
+    row.innerHTML = '';
+    for (let i = 0; i < 10; i++) {
+      const s = document.createElement('span');
+      s.className = 'star';
+      s.textContent = answered[i] === true ? '⭐' : answered[i] === false ? '💔' : '⬜';
+      s.style.fontSize = '17px';
+      row.appendChild(s);
+    }
+  }
+
+  function checkAnswer(chosen, btn, correct) {
+    const grid = document.getElementById('options-grid');
+    grid.querySelectorAll('.opt-btn').forEach(b => b.disabled = true);
+    const fb = document.getElementById('feedback-msg');
+
+    if (chosen === correct) {
+      btn.classList.add('correct');
+      fb.textContent = SPEECHES_OK[Math.floor(Math.random() * SPEECHES_OK.length)];
+      fb.classList.add('ok');
+      score += 10;
+      answered[qIndex] = true;
+      document.getElementById('character-emoji').textContent = '🥳';
+    } else {
+      btn.classList.add('wrong');
+      grid.querySelectorAll('.opt-btn').forEach(b => {
+        if (parseInt(b.textContent) === correct) b.classList.add('correct');
+      });
+      fb.textContent = SPEECHES_FAIL[Math.floor(Math.random() * SPEECHES_FAIL.length)] + ' (era ' + correct + ')';
+      fb.classList.add('fail');
+      answered[qIndex] = false;
+      document.getElementById('character-emoji').textContent = '😅';
+    }
+
+    document.getElementById('score-display').textContent = score;
+    document.getElementById('next-btn').classList.add('show');
+  }
+
+  function nextQuestion() {
+    qIndex++;
+    if (qIndex >= 10) showEnd();
+    else renderQuestion();
+  }
+
+  function showEnd() {
+    document.getElementById('quiz-screen').style.display = 'none';
+    const end = document.getElementById('end-screen');
+    end.style.display = 'block';
+    const correct = answered.filter(a => a === true).length;
+    const trophy = score >= 80 ? '🏆' : score >= 50 ? '🥈' : '🎉';
+    const msg = score >= 80
+      ? '¡Eres un campeón de las matemáticas! 🌟'
+      : score >= 50
+      ? '¡Muy bien! Un poco más de práctica y serás experto.'
+      : '¡Buen intento! ¡Vuelve a intentarlo y mejorarás!';
+
+    end.innerHTML = `
+      <span class="trophy">${trophy}</span>
+      <h2>¡Terminaste la tabla del ${currentTable}!</h2>
+      <div class="score-big">${score} pts</div>
+      <p>${correct} de 10 respuestas correctas<br>${msg}</p>
+      <button class="btn-end primary" onclick="startGame()">🔄 Jugar otra vez</button>
+      <button class="btn-end secondary" onclick="switchTab('tabla')">📊 Ver la tabla del ${currentTable}</button>
+    `;
+  }
+
+  function buildTableView() {
+    document.getElementById('tabla-title').textContent = currentTable;
+    const container = document.getElementById('mult-table');
+    container.innerHTML = '';
+
+    const headerCorner = document.createElement('div');
+    headerCorner.className = 'mt-cell header';
+    headerCorner.textContent = '×';
+    container.appendChild(headerCorner);
+
+    for (let i = 1; i <= 10; i++) {
+      const c = document.createElement('div');
+      c.className = 'mt-cell header';
+      c.textContent = i;
+      container.appendChild(c);
+    }
+
+    for (let row = 1; row <= 10; row++) {
+      const rh = document.createElement('div');
+      rh.className = 'mt-cell header';
+      rh.textContent = row;
+      container.appendChild(rh);
+      for (let col = 1; col <= 10; col++) {
+        const c = document.createElement('div');
+        const isTarget = row === currentTable || col === currentTable;
+        const wasAnswered = row === currentTable
+          ? answered[col - 1]
+          : col === currentTable
+          ? answered[row - 1]
+          : null;
+        c.className = 'mt-cell'
+          + (isTarget ? ' highlight' : '')
+          + (wasAnswered === true ? ' answered' : '');
+        c.textContent = row * col;
+        container.appendChild(c);
+      }
+    }
+  }
+
+  buildTableSelector();
+</script>
+</body>
+</html>
